@@ -55,7 +55,7 @@ cronsentry-lite --help
 Or download the single file (Python 3.9+, stdlib only, no extra packages):
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/alessio1999xx-debug/cronsentry-lite/main/cronsentry_lite.py
+curl -fsSLO https://raw.githubusercontent.com/pyforge-dev/cronsentry-lite/main/cronsentry_lite.py
 python3 cronsentry_lite.py --help
 ```
 
@@ -128,7 +128,7 @@ cronsentry-lite is not a chkcrontab replacement. Its niche is narrow: one Python
 
 ## Did it run vs will it run: cronpulse-lite
 
-cronsentry-lite asks "will this crontab run as written?" before you deploy it. [cronpulse-lite](https://github.com/alessio1999xx-debug/cronpulse-lite) asks "did the job run, and did it succeed?" at run time: it wraps a job, records its exit code and output, and alerts a webhook when it fails. They do different jobs and work well together.
+cronsentry-lite asks "will this crontab run as written?" before you deploy it. [cronpulse-lite](https://github.com/pyforge-dev/cronpulse-lite) asks "did the job run, and did it succeed?" at run time: it wraps a job, records its exit code and output, and alerts a webhook when it fails. They do different jobs and work well together.
 
 ## Lite vs Pro
 
