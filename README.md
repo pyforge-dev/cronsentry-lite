@@ -4,7 +4,7 @@
 
 cronsentry-lite helps with a quick audit of crontab silent failures on one file: it reads one crontab and flags a missing final newline, CRLF line endings, and unescaped `%` signs that make cron skip or truncate jobs without a clear error. It prints a plain-text report, exits `1` when something is flagged (so it fits a CI step or a pre-deploy check), and never edits the file or runs a job. One file, Python 3.9+ standard library only, MIT.
 
-Need to scan `/etc/cron.d`, catch run-parts filename traps, or check that the script behind `sudo`/`timeout`/`nice` is executable and on cron's `PATH`? That is the full [CronSentry Cron Preflight Auditor](https://py-forge.com/products/cronsentry-cron-preflight-auditor?utm_source=github&utm_medium=readme&utm_campaign=cronsentry-lite) (one-time payment, yours to keep, no subscription). A table later in this README lists what lite does and what the paid tool adds. Or get every PyForge tool, current and future, with the [All-Access Pass](https://py-forge.com/pass?utm_source=github&utm_medium=readme&utm_campaign=cronsentry-lite) ($99, one payment).
+Need to scan `/etc/cron.d`, catch run-parts filename traps, or check that the script behind `sudo`/`timeout`/`nice` is executable and on cron's `PATH`? That is the full [CronSentry Cron Preflight Auditor](https://py-forge.com/products/cronsentry-cron-preflight-auditor?utm_source=github&utm_medium=readme&utm_campaign=cronsentry-lite) (one-time payment, yours to keep, no subscription). A table later in this README lists what lite does and what the paid tool adds. Or get all 51 current PyForge tools and future ones with the [All-Access Pass](https://py-forge.com/pass?utm_source=github&utm_medium=readme&utm_campaign=cronsentry-lite) ($99, one payment).
 
 - Optional `pip install`, or just download the one file. No config, no state, no network access.
 - Reads one crontab: `--file PATH`, `--file -` for stdin, or (with no `--file`) the output of `crontab -l` for the current user. Nothing is written.
@@ -14,6 +14,35 @@ Need to scan `/etc/cron.d`, catch run-parts filename traps, or check that the sc
 ![Real terminal demo of cronsentry-lite on a broken crontab (CRLF, unescaped %, missing final newline) and on a clean one.](docs/demo.gif)
 
 Recorded on December 1, 2026 with asciinema + agg; real commands and output against the files in `fixtures/`, no simulated results. [Recording source](docs/demo.cast) · [Capture script](docs/record-demo.py).
+
+## Demo
+
+![Real terminal output of cronsentry-lite — broken crontab fixture, recorded 7 Dec 2026 (Europe/Rome), exit code 1.](docs/demo-output.svg)
+
+Recorded 7 Dec 2026 (Europe/Rome) on this box; real command and output, no simulated results.
+
+```console
+$ python3 cronsentry_lite.py --file fixtures/broken.crontab
+cronsentry-lite 0.1.1: fixtures/broken.crontab (user crontab, 4 job line(s))
+
+  FLAG  line 1: CRON002_CRLF_LINE_ENDINGS
+          carriage return (\r, Windows CRLF): cron keeps the \r in the command, so the job can fail
+          lines: 1, 3
+          fix: convert to Unix LF line endings (dos2unix, or tr -d '\r')
+  FLAG  line 4: CRON009_UNESCAPED_PERCENT
+          unescaped % (1): cron cuts the command at the first one and sends the rest to stdin
+          command: tar czf /backup/www-$(date +%F).tgz /var/www
+          fix: escape each % as \% (quotes do not protect it), e.g. date +\%F
+  FLAG  line 6: CRON001_NO_TRAILING_NEWLINE
+          file does not end with a newline; classic Vixie cron can silently drop the last line
+          last line: 30 4 * * 0 /usr/local/bin/weekly-report.sh
+          fix: add a newline at the end of the file
+
+3 finding(s).
+Read-only: the file was not changed and no job was run.
+```
+
+Exit code `1`.
 
 ## Install
 
@@ -101,7 +130,7 @@ cronsentry-lite is not a chkcrontab replacement. Its niche is narrow: one Python
 
 cronsentry-lite asks "will this crontab run as written?" before you deploy it. [cronpulse-lite](https://github.com/alessio1999xx-debug/cronpulse-lite) asks "did the job run, and did it succeed?" at run time: it wraps a job, records its exit code and output, and alerts a webhook when it fails. They do different jobs and work well together.
 
-## cronsentry-lite vs CronSentry
+## Lite vs Pro
 
 cronsentry-lite reads one crontab and checks three file-level traps. That's it.
 
@@ -127,7 +156,7 @@ Neither version edits your crontab or runs your jobs.
 > Need the full version? **CronSentry Cron Preflight Auditor** on PyForge:
 > [py-forge.com/products/cronsentry-cron-preflight-auditor](https://py-forge.com/products/cronsentry-cron-preflight-auditor?utm_source=github&utm_medium=readme&utm_campaign=cronsentry-lite)
 >
-> Or get every PyForge tool, current and future, with the All-Access Pass ($99, one payment):
+> Or get all 51 current PyForge tools and future ones with the All-Access Pass ($99, one payment):
 > [py-forge.com/pass](https://py-forge.com/pass?utm_source=github&utm_medium=readme&utm_campaign=cronsentry-lite)
 
 ## FAQ
